@@ -1,1 +1,1 @@
-# Matching Triplets to SMEFT: Analysis Files
+# Matching Triplets to SMEFT
