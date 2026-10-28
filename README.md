@@ -1,7 +1,7 @@
 # Matching Triplets Extensions to SMEFT
 This directory contains matching relations and MATCHETE files for following scenarios:
 ## Matching Triplets to SMEFT
-* Real Scalar Triplet Extension
+* Real Scalar Triplet Extension: [PDF](matching-PDF-files/RT-1L-Match.pdf) [Notebook](matching-matchete/RealTripletOnly_V1.nb)
 * Complex Scalar Triplet Extension
 * Minimal Georgi-Machacek Model
 # Matching Triplets Extensions to DMEFT
