@@ -1,0 +1,177 @@
+SM_RealSingletDMEFT
+ Constraints
+  Name         |> Expression                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             <|
+%*slhaFound    |1+access("vars1.lha", 0)                                                                                       %Check whether LHA file is present.
+%*rdSLHA       |if(slhaFound,slhaRead("vars1.lha", 0),-1)                                                                      %Read LHA file.
+%cabi          |if(slhaFound,if(slhaValExists("CKMBLOCK",1,1),slhaVal("CKMBLOCK",0,1,1),cabiDef),cabiDef)                      %Cabibbo angle                                     
+%LamEFT        |if(slhaFound,if(slhaValExists("DMEFT",1,1),slhaVal("DMEFT",0,1,1),LamEFTDef),LamEFTDef)                        %EFT scale (GeV): f_i/LamEFT^2 = F_i in TeV^-2 for 
+%f2            |if(slhaFound,if(slhaValExists("DMEFT",1,2),slhaVal("DMEFT",0,1,2),f2Def),f2Def)                                %ph^2 (H^dag H)^2 / LamEFT^2                       
+%f3            |if(slhaFound,if(slhaValExists("DMEFT",1,3),slhaVal("DMEFT",0,1,3),f3Def),f3Def)                                %ph^2 Box(H^dag H) / LamEFT^2                      
+%fW            |if(slhaFound,if(slhaValExists("DMEFT",1,4),slhaVal("DMEFT",0,1,4),fWDef),fWDef)                                %ph^2 W^I_munu W^I_munu / LamEFT^2                 
+%fB            |if(slhaFound,if(slhaValExists("DMEFT",1,5),slhaVal("DMEFT",0,1,5),fBDef),fBDef)                                %ph^2 B_munu B_munu / LamEFT^2                     
+%fu            |if(slhaFound,if(slhaValExists("DMEFT",1,6),slhaVal("DMEFT",0,1,6),fuDef),fuDef)                                %[F_uphi]_33: ph^2 (Qbar_3 Htilde t_R) / LamEFT^2 +
+%lamphi        |if(slhaFound,if(slhaValExists("DMINPUTS",1,1),slhaVal("DMINPUTS",0,1,1),lamphiDef),lamphiDef)                  %Higgs portal: -1/2 lamphi (H^dag H) ph^2          
+%aEWM1         |if(slhaFound,if(slhaValExists("SMINPUTS",1,1),slhaVal("SMINPUTS",0,1,1),aEWM1Def),aEWM1Def)                    %Inverse of the EW coupling constant at the Z pole 
+%Gf            |if(slhaFound,if(slhaValExists("SMINPUTS",1,2),slhaVal("SMINPUTS",0,1,2),GfDef),GfDef)                          %Fermi constant                                    
+%aS            |if(slhaFound,if(slhaValExists("SMINPUTS",1,3),slhaVal("SMINPUTS",0,1,3),aSDef),aSDef)                          %Strong coupling constant at the Z pole            
+%ymdo          |if(slhaFound,if(slhaValExists("YUKAWA",1,1),slhaVal("YUKAWA",0,1,1),ymdoDef),ymdoDef)                          %Down Yukawa mass                                  
+%ymup          |if(slhaFound,if(slhaValExists("YUKAWA",1,2),slhaVal("YUKAWA",0,1,2),ymupDef),ymupDef)                          %Up Yukawa mass                                    
+%yms           |if(slhaFound,if(slhaValExists("YUKAWA",1,3),slhaVal("YUKAWA",0,1,3),ymsDef),ymsDef)                            %Strange Yukawa mass                               
+%ymc           |if(slhaFound,if(slhaValExists("YUKAWA",1,4),slhaVal("YUKAWA",0,1,4),ymcDef),ymcDef)                            %Charm Yukawa mass                                 
+%ymb           |if(slhaFound,if(slhaValExists("YUKAWA",1,5),slhaVal("YUKAWA",0,1,5),ymbDef),ymbDef)                            %Bottom Yukawa mass                                
+%ymt           |if(slhaFound,if(slhaValExists("YUKAWA",1,6),slhaVal("YUKAWA",0,1,6),ymtDef),ymtDef)                            %Top Yukawa mass                                   
+%yme           |if(slhaFound,if(slhaValExists("YUKAWA",1,11),slhaVal("YUKAWA",0,1,11),ymeDef),ymeDef)                          %Electron Yukawa mass                              
+%ymm           |if(slhaFound,if(slhaValExists("YUKAWA",1,13),slhaVal("YUKAWA",0,1,13),ymmDef),ymmDef)                          %Muon Yukawa mass                                  
+%ymtau         |if(slhaFound,if(slhaValExists("YUKAWA",1,15),slhaVal("YUKAWA",0,1,15),ymtauDef),ymtauDef)                      %Tau Yukawa mass                                   
+%MZ            |if(slhaFound,if(slhaValExists("MASS",1,23),slhaVal("MASS",0,1,23),MZDef),MZDef)                                %Mass of G0.                                       
+%Me            |if(slhaFound,if(slhaValExists("MASS",1,11),slhaVal("MASS",0,1,11),MeDef),MeDef)                                %Mass of e.                                        
+%MMU           |if(slhaFound,if(slhaValExists("MASS",1,13),slhaVal("MASS",0,1,13),MMUDef),MMUDef)                              %Mass of mu.                                       
+%MTA           |if(slhaFound,if(slhaValExists("MASS",1,15),slhaVal("MASS",0,1,15),MTADef),MTADef)                              %Mass of ta.                                       
+%MU            |if(slhaFound,if(slhaValExists("MASS",1,2),slhaVal("MASS",0,1,2),MUDef),MUDef)                                  %Mass of u.                                        
+%MC            |if(slhaFound,if(slhaValExists("MASS",1,4),slhaVal("MASS",0,1,4),MCDef),MCDef)                                  %Mass of c.                                        
+%MT            |if(slhaFound,if(slhaValExists("MASS",1,6),slhaVal("MASS",0,1,6),MTDef),MTDef)                                  %Mass of t.                                        
+%MD            |if(slhaFound,if(slhaValExists("MASS",1,1),slhaVal("MASS",0,1,1),MDDef),MDDef)                                  %Mass of d.                                        
+%MS            |if(slhaFound,if(slhaValExists("MASS",1,3),slhaVal("MASS",0,1,3),MSDef),MSDef)                                  %Mass of s.                                        
+%MB            |if(slhaFound,if(slhaValExists("MASS",1,5),slhaVal("MASS",0,1,5),MBDef),MBDef)                                  %Mass of b.                                        
+%MH            |if(slhaFound,if(slhaValExists("MASS",1,25),slhaVal("MASS",0,1,25),MHDef),MHDef)                                %Mass of H.                                        
+%MDM           |if(slhaFound,if(slhaValExists("MASS",1,9000006),slhaVal("MASS",0,1,9000006),MDMDef),MDMDef)                    %Mass of ph.                                       
+%WZ            |if(slhaFound,if(1+slhaDecayExists(23),slhaWidth(23),WZDef),WZDef)                                              %Width of G0.                                      
+%WW            |if(slhaFound,if(1+slhaDecayExists(24),slhaWidth(24),WWDef),WWDef)                                              %Width of GP.                                      
+%WT            |if(slhaFound,if(1+slhaDecayExists(6),slhaWidth(6),WTDef),WTDef)                                                %Width of t.                                       
+%WH            |if(slhaFound,if(1+slhaDecayExists(25),slhaWidth(25),WHDef),WHDef)                                              %Width of H.                                       
+aEW            |pow(aEWM1,-1)                                                                                                  % Electroweak coupling contant                      
+MW             |pow(pow(MZ,2)/2.+pow(-(aEW*Pi*pow(2,-0.5)*pow(Gf,-1)*pow(MZ,2))+pow(MZ,4)/4.,0.5),0.5)                         % W mass                                            
+sw2            |1-pow(MW,2)*pow(MZ,-2)                                                                                         % Squared Sin of the Weinberg angle                 
+EE             |2*pow(aEW,0.5)*pow(Pi,0.5)                                                                                     % Electric coupling constant                        
+cw             |pow(1-sw2,0.5)                                                                                                 % Cosine of the Weinberg angle                      
+sw             |pow(sw2,0.5)                                                                                                   % Sine of the Weinberg angle                        
+gw             |EE*pow(sw,-1)                                                                                                  % Weak coupling constant at the Z pole              
+g1             |EE*pow(cw,-1)                                                                                                  % U(1)Y coupling constant at the Z pole             
+vev            |2*MW*sw*pow(EE,-1)                                                                                             % Higgs vacuum expectation value                    
+lam            |(pow(MH,2)*pow(vev,-2))/2.                                                                                     % Higgs quartic coupling                            
+muH            |pow(lam*pow(vev,2),0.5)                                                                                        % Coefficient of the quadratic piece of the Higgs po
+ye             |yme*pow(2,0.5)*pow(vev,-1)                                                                                     % Lepton Yukawa couplings ( ye )                    
+ym             |ymm*pow(2,0.5)*pow(vev,-1)                                                                                     % Lepton Yukawa couplings ( ym )                    
+ytau           |ymtau*pow(2,0.5)*pow(vev,-1)                                                                                   % Lepton Yukawa couplings ( ytau )                  
+yup            |ymup*pow(2,0.5)*pow(vev,-1)                                                                                    % Up-type Yukawa couplings ( yup )                  
+yc             |ymc*pow(2,0.5)*pow(vev,-1)                                                                                     % Up-type Yukawa couplings ( yc )                   
+yt             |ymt*pow(2,0.5)*pow(vev,-1)                                                                                     % Up-type Yukawa couplings ( yt )                   
+ydo            |ymdo*pow(2,0.5)*pow(vev,-1)                                                                                    % Down-type Yukawa couplings ( ydo )                
+ys             |yms*pow(2,0.5)*pow(vev,-1)                                                                                     % Down-type Yukawa couplings ( ys )                 
+yb             |ymb*pow(2,0.5)*pow(vev,-1)                                                                                     % Down-type Yukawa couplings ( yb )                 
+CKM1x1         |cos(cabi)                                                                                                      % CKM-Matrix ( CKM1x1 )                             
+CKM1x2         |sin(cabi)                                                                                                      % CKM-Matrix ( CKM1x2 )                             
+CKM1x3         |0                                                                                                              % CKM-Matrix ( CKM1x3 )                             
+CKM2x1         |-sin(cabi)                                                                                                     % CKM-Matrix ( CKM2x1 )                             
+CKM2x2         |cos(cabi)                                                                                                      % CKM-Matrix ( CKM2x2 )                             
+CKM2x3         |0                                                                                                              % CKM-Matrix ( CKM2x3 )                             
+CKM3x1         |0                                                                                                              % CKM-Matrix ( CKM3x1 )                             
+CKM3x2         |0                                                                                                              % CKM-Matrix ( CKM3x2 )                             
+CKM3x3         |1                                                                                                              % CKM-Matrix ( CKM3x3 )                             
+mphi2          |pow(MDM,2)-(lamphi*pow(vev,2))/2.+(f2*pow(LamEFT,-2)*pow(vev,4))/2.                                            % Lagrangian DM mass^2, fixed by the physical mass M
+x1x0           |-6*lam                                                                                                         % H    H    H    H     coupling.
+x2x0           |pow(LamEFT,-2)                                                                                                 % H    H    ~ph  ~ph   coupling.
+x2x1           |-(lamphi*pow(LamEFT,2))+6*f2*pow(vev,2)                                                                        
+x2x2           |4*f3                                                                                                           
+x2x3           |8*f3                                                                                                           
+x2x4           |4*f3                                                                                                           
+x3x0           |-6*lam*vev                                                                                                     % H    H    H     coupling.
+x4x0           |vev*pow(LamEFT,-2)                                                                                             % H    ~ph  ~ph   coupling.
+x4x1           |-(lamphi*pow(LamEFT,2))+2*f2*pow(vev,2)                                                                        
+x4x2           |4*f3                                                                                                           
+x5x0           |-8*pow(LamEFT,-2)*(fB*pow(cw,2)+fW*pow(sw,2))                                                                  % a    a    ~ph  ~ph   coupling.
+x6x0           |-8*fW*pow(LamEFT,-2)                                                                                           % ~ph  ~ph  W+   W-    coupling.
+x7x0           |8*cw*(fB-fW)*sw*pow(LamEFT,-2)                                                                                 % a    ~ph  ~ph  Z     coupling.
+x8x0           |-8*pow(LamEFT,-2)*(fW*pow(cw,2)+fB*pow(sw,2))                                                                  % ~ph  ~ph  Z    Z     coupling.
+x9x0           |1                                                                                                              % g.C  g.c  g     coupling.
+x10x0          |1                                                                                                              % g    g    g     coupling.
+x11x           |-pow(2,-0.5)                                                                                                   % g    g    g        coupling.
+x12x0          |-(ydo*pow(2,-0.5))                                                                                             % H    d~   d     coupling.
+x13x0          |-(ys*pow(2,-0.5))                                                                                              % H    s~   s     coupling.
+x14x0          |-(yb*pow(2,-0.5))                                                                                              % H    b~   b     coupling.
+x15x0          |-(ye*pow(2,-0.5))                                                                                              % H    e+   e-    coupling.
+x16x0          |-(ym*pow(2,-0.5))                                                                                              % H    mu+  mu-   coupling.
+x17x0          |-(ytau*pow(2,-0.5))                                                                                            % H    ta+  ta-   coupling.
+x18x0          |-(yup*pow(2,-0.5))                                                                                             % H    u~   u     coupling.
+x19x0          |-(yc*pow(2,-0.5))                                                                                              % H    c~   c     coupling.
+x20x0          |-(yt*pow(2,-0.5))                                                                                              % H    t~   t     coupling.
+x21x0          |fu*vev*pow(2,0.5)*pow(LamEFT,-2)                                                                               % ~ph  ~ph  t~   t     coupling.
+x22x0          |-1                                                                                                             % a    W+   W-    coupling.
+x23x0          |pow(sw,-2)/2.                                                                                                  % H    H    W+   W-    coupling.
+x24x0          |(vev*pow(sw,-2))/2.                                                                                            % H    W+   W-    coupling.
+x25x0          |-1                                                                                                             % a    a    W+   W-    coupling.
+x26x0          |-(cw*pow(sw,-1))                                                                                               % W+   W-   Z     coupling.
+x27x0          |pow(sw,-2)                                                                                                     % W+   W+   W-   W-    coupling.
+x28x0          |cw*pow(sw,-1)                                                                                                  % a    W+   W-   Z     coupling.
+x29x0          |(pow(cw,-2)*pow(sw,-2)*pow(pow(cw,2)+pow(sw,2),2))/2.                                                          % H    H    Z    Z     coupling.
+x30x0          |(vev*pow(cw,-2)*pow(sw,-2)*pow(pow(cw,2)+pow(sw,2),2))/2.                                                      % H    Z    Z     coupling.
+x31x0          |-(pow(cw,2)*pow(sw,-2))                                                                                        % W+   W-   Z    Z     coupling.
+x32x0          |-1                                                                                                             % a    e+   e-    coupling.
+x33x0          |-1                                                                                                             % a    mu+  mu-   coupling.
+x34x0          |-1                                                                                                             % a    ta+  ta-   coupling.
+x35x0          |0.6666666666666666                                                                                             % a    u~   u     coupling.
+x36x0          |0.6666666666666666                                                                                             % a    c~   c     coupling.
+x37x0          |0.6666666666666666                                                                                             % a    t~   t     coupling.
+x38x0          |-0.3333333333333333                                                                                            % a    d~   d     coupling.
+x39x0          |-0.3333333333333333                                                                                            % a    s~   s     coupling.
+x40x0          |-0.3333333333333333                                                                                            % a    b~   b     coupling.
+x41x0          |1                                                                                                              % g    u~   u     coupling.
+x42x0          |1                                                                                                              % g    c~   c     coupling.
+x43x0          |1                                                                                                              % g    t~   t     coupling.
+x44x0          |1                                                                                                              % g    d~   d     coupling.
+x45x0          |1                                                                                                              % g    s~   s     coupling.
+x46x0          |1                                                                                                              % g    b~   b     coupling.
+x47x0          |-0.5*(CKM1x1*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   u~   d     coupling.
+x48x0          |-0.5*(CKM1x2*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   u~   s     coupling.
+x49x0          |-0.5*(CKM1x3*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   u~   b     coupling.
+x50x0          |-0.5*(CKM2x1*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   c~   d     coupling.
+x51x0          |-0.5*(CKM2x2*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   c~   s     coupling.
+x52x0          |-0.5*(CKM2x3*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   c~   b     coupling.
+x53x0          |-0.5*(CKM3x1*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   t~   d     coupling.
+x54x0          |-0.5*(CKM3x2*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   t~   s     coupling.
+x55x0          |-0.5*(CKM3x3*pow(2,-0.5)*pow(sw,-1))                                                                           % W+   t~   b     coupling.
+x56x0          |-0.5*(CKM1x1*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   d~   u     coupling.
+x57x0          |-0.5*(CKM2x1*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   d~   c     coupling.
+x58x0          |-0.5*(CKM3x1*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   d~   t     coupling.
+x59x0          |-0.5*(CKM1x2*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   s~   u     coupling.
+x60x0          |-0.5*(CKM2x2*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   s~   c     coupling.
+x61x0          |-0.5*(CKM3x2*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   s~   t     coupling.
+x62x0          |-0.5*(CKM1x3*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   b~   u     coupling.
+x63x0          |-0.5*(CKM2x3*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   b~   c     coupling.
+x64x0          |-0.5*(CKM3x3*pow(2,-0.5)*pow(sw,-1))                                                                           % W-   b~   t     coupling.
+x65x0          |-0.5*(pow(2,-0.5)*pow(sw,-1))                                                                                  % W+   ve~  e-    coupling.
+x66x0          |-0.5*(pow(2,-0.5)*pow(sw,-1))                                                                                  % W+   vm~  mu-   coupling.
+x67x0          |-0.5*(pow(2,-0.5)*pow(sw,-1))                                                                                  % W+   vt~  ta-   coupling.
+x68x0          |-0.5*(pow(2,-0.5)*pow(sw,-1))                                                                                  % W-   e+   ve    coupling.
+x69x0          |-0.5*(pow(2,-0.5)*pow(sw,-1))                                                                                  % W-   mu+  vm    coupling.
+x70x0          |-0.5*(pow(2,-0.5)*pow(sw,-1))                                                                                  % W-   ta+  vt    coupling.
+x71x0          |-0.08333333333333333*(pow(cw,-1)*pow(sw,-1))                                                                   % Z    u~   u     coupling.
+x71x1          |-3*pow(cw,2)+5*pow(sw,2)                                                                                       % Z    u~   u        coupling.
+x71x2          |3*(pow(cw,2)+pow(sw,2))                                                                                        % Z    u~   u        coupling.
+x72x0          |-0.08333333333333333*(pow(cw,-1)*pow(sw,-1))                                                                   % Z    c~   c     coupling.
+x72x1          |-3*pow(cw,2)+5*pow(sw,2)                                                                                       % Z    c~   c        coupling.
+x72x2          |3*(pow(cw,2)+pow(sw,2))                                                                                        % Z    c~   c        coupling.
+x73x0          |-0.08333333333333333*(pow(cw,-1)*pow(sw,-1))                                                                   % Z    t~   t     coupling.
+x73x1          |-3*pow(cw,2)+5*pow(sw,2)                                                                                       % Z    t~   t        coupling.
+x73x2          |3*(pow(cw,2)+pow(sw,2))                                                                                        % Z    t~   t        coupling.
+x74x0          |(pow(cw,-1)*pow(sw,-1))/12.                                                                                    % Z    d~   d     coupling.
+x74x1          |-3*pow(cw,2)+pow(sw,2)                                                                                         % Z    d~   d        coupling.
+x74x2          |3*(pow(cw,2)+pow(sw,2))                                                                                        % Z    d~   d        coupling.
+x75x0          |(pow(cw,-1)*pow(sw,-1))/12.                                                                                    % Z    s~   s     coupling.
+x75x1          |-3*pow(cw,2)+pow(sw,2)                                                                                         % Z    s~   s        coupling.
+x75x2          |3*(pow(cw,2)+pow(sw,2))                                                                                        % Z    s~   s        coupling.
+x76x0          |(pow(cw,-1)*pow(sw,-1))/12.                                                                                    % Z    b~   b     coupling.
+x76x1          |-3*pow(cw,2)+pow(sw,2)                                                                                         % Z    b~   b        coupling.
+x76x2          |3*(pow(cw,2)+pow(sw,2))                                                                                        % Z    b~   b        coupling.
+x77x0          |-0.25*(pow(cw,-1)*pow(sw,-1)*(pow(cw,2)+pow(sw,2)))                                                            % Z    ve~  ve    coupling.
+x78x0          |-0.25*(pow(cw,-1)*pow(sw,-1)*(pow(cw,2)+pow(sw,2)))                                                            % Z    vm~  vm    coupling.
+x79x0          |-0.25*(pow(cw,-1)*pow(sw,-1)*(pow(cw,2)+pow(sw,2)))                                                            % Z    vt~  vt    coupling.
+x80x0          |(pow(cw,-1)*pow(sw,-1))/4.                                                                                     % Z    e+   e-    coupling.
+x80x1          |-pow(cw,2)+3*pow(sw,2)                                                                                         % Z    e+   e-       coupling.
+x80x2          |pow(cw,2)+pow(sw,2)                                                                                            % Z    e+   e-       coupling.
+x81x0          |(pow(cw,-1)*pow(sw,-1))/4.                                                                                     % Z    mu+  mu-   coupling.
+x81x1          |-pow(cw,2)+3*pow(sw,2)                                                                                         % Z    mu+  mu-      coupling.
+x81x2          |pow(cw,2)+pow(sw,2)                                                                                            % Z    mu+  mu-      coupling.
+x82x0          |(pow(cw,-1)*pow(sw,-1))/4.                                                                                     % Z    ta+  ta-   coupling.
+x82x1          |-pow(cw,2)+3*pow(sw,2)                                                                                         % Z    ta+  ta-      coupling.
+x82x2          |pow(cw,2)+pow(sw,2)                                                                                            % Z    ta+  ta-      coupling.
