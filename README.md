@@ -18,7 +18,7 @@ Next, we add a scalar singlet Dark Matter field, which is odd under Z2 transform
 * Minimal GM Model with Scalar Singlet Dark Matter: [Tables](matching-code-files/matching-PDF-files/GM-DM2-Match.pdf)/[Notebook](matching-code-files/matching-matchete/GeorgiMachacekDM_V2.nb)
 # One-Loop RGEs for Triplets with DM
 * RGE Beta Functions: [Tables](rge-run-model-files/RGE-Betas-Triplets-DM.pdf)
-## Additional Files for Triplet Models
+# Additional Files for Triplet Models
 * SARAH Files: Models: Triplet Extensions. Combined Model for Triplets + DM.
 * MicrOMEGAS Files: DMEFT Model Files. Header Files. Main Files. Scan Files.
 * SMEFiT Files: Python Files with Matching Relations. SMEFiT Sampling Files.
