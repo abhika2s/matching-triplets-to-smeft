@@ -19,5 +19,6 @@ Next, we add a scalar singlet Dark Matter field, which is odd under Z2 transform
 # One-Loop RGEs for Triplets with DM
 * RGE Beta Functions: [Tables](rge-run-model-files/RGE-Betas-Triplets-DM.pdf)
 ## Additional Files for Triplet Models
-* SARAH Model Files: For 3 Triplet Extensions. Combined File for Triplets + DM.
-* MicrOMEGAS Files: DMEFT Model File. Analysis Main File. Analysis Scan File.
+* SARAH Files: Models: Triplet Extensions. Combined Model for Triplets + DM.
+* MicrOMEGAS Files: DMEFT Model Files. Header Files. Main Files. Scan Files.
+* SMEFiT Files: Python Files with Matching Relations. SMEFiT Sampling Files.
