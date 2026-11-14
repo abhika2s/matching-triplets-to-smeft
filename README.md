@@ -22,4 +22,4 @@ Next, we add a scalar singlet Dark Matter field, which is odd under Z2 transform
 * SARAH Model Files: For 3 Triplet Extensions. Combined File for Triplets + DM.
 * MicrOMEGAS Files: DMEFT Model File. Analysis Main File. Analysis Scan File.
 
-```In case, any other analysis file is required for validation/verification, please contact: [asarkar@lpsc.in2p3.fr](mailto:asarkar@lpsc.in2p3.fr). You can also provide your feedback by contacting the same mailing address.```
+In case, any other analysis file is required for validation/verification, please contact: [asarkar@lpsc.in2p3.fr](mailto:asarkar@lpsc.in2p3.fr). You can also provide your feedback by contacting the same mailing address.
