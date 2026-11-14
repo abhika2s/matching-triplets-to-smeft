@@ -1,0 +1,20 @@
+# ---------------- options ----------------
+model   3              # 1 = real, 2 = complex, 3 = GM (Z2-even triplet)
+hnorm   1              # 1 = apply Higgs wave-function factor
+vvstar  1              # 0 = include off-shell W*/Z* final states
+portal  1			   # 0 = lamphi is physical lambda_hphiphi
+output  scan_GM_M1_O.dat
+
+# ---------------- parameters ----------------
+#  fixed :  name  value;  scan  :  name  min  max  npoints  lin|log
+MDM     130   330   41   lin
+lamphi  0.02  0.13  23   lin
+M       1.0
+kap     1.6   2.8    13  lin
+eta     1.0
+lamT    1.0
+lamTp   1.0
+rhoT    0.5
+rhoTp   0.5
+kapp    0.0
+rhophi  0.0
