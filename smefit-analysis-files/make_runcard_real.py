@@ -1,6 +1,6 @@
 """
 Build a SMEFiT UV-coupling runcard for the real scalar triplet Sigma ~ (1,3,0), using the ONE-LOOP matching
-(real_triplet_matching.py = the paper tables, tab:re-tri-*), or its TREE-LEVEL part only (Q1 -> 0).
+(real_triplet_matching.py = the paper tables), or its TREE-LEVEL part only (Q1 -> 0).
 
 Pipeline
   1. Matching expressions (Matchete conventions, Warsaw basis) with M, mubar = M (L = 0),
@@ -10,17 +10,28 @@ Pipeline
   3. WCxf -> SMEFiT basis, using SMEFiT's own dictionary (smefit/rge/wcxf.py: inverse_wcxf_translate)
      and its flavour assumptions (U(2)_q x U(2)_u x U(3)_d light quarks, top singled out).
   4. Write each SMEFiT coefficient as a 'constrain' = sum of monomials in the UV couplings.
-  5. Write the runcard (datasets, RGE from M down to the data scales, nested-sampling settings).
+  5. Write the runcard (datasets, energy cutoff, RGE from M down to the data scales, nested sampling).
+
+Datasets: the SMEFiT 3.0 global list (smefit_database/runcards/A_LHC_NLO_LIN_IND.yaml), split by name:
+  LEP = names starting with 'LEP' (LEP1 Z-pole EWPOs incl. alpha_EW(mZ), Bhabha, BR(W), ee->WW).
+  LHC = names starting with 'ATLAS' or 'CMS' (incl. the ATLAS + CMS combinations). ALL = LEP + LHC.
+  LEP_alphaEW has no theory table and is dropped (alpha_EW(mZ) is already the last LEP1_EWPOs point).
+
+Energy cutoff: cutoff_scale = CUT * M. SMEFiT drops the data points whose scale (the 'scales' entry of
+each theory table) is above it. However, LEP points (<= 209 GeV) are never removed due to low scales.
 
 Usage
-  python make_runcard.py [M_TeV] [1L|tree]    # writes runcards/<RESULT_ID>.yaml and <RESULT_ID>_wcs.txt
-                                              # defaults: M = 1 TeV, 1L;  RESULT_ID = <MODEL>_M<M>TeV_<1L|tree>
-  smefit NS runcards/<RESULT_ID>.yaml         # results in ./<RESULT_ID>/
+  python make_runcard_real.py M ORDER [--data ALL|LEP|LHC] [--cut 1.0] [--rg-matrix FILE]
+    M      heavy mass in TeV (a key of SM_INPUTS: 0.5, 1, 3, 5) ORDER  1L (tree + one loop) or tree
+  -> runcards/<RESULT_ID>.yaml and runcards/<RESULT_ID>_wcs.txt,
+     RESULT_ID = RealTriplet_M<M>TeV_<ORDER>_<DATA>_cut<CUT>, e.g. RealTriplet_M1TeV_1L_LEP_cut1p00
+  smefit NS runcards/<RESULT_ID>.yaml        # results in ./<RESULT_ID>/
 """
+import argparse
 import importlib.util
 import json
 import math
-import sys
+import os
 import pathlib
 
 import sympy as sp
@@ -32,9 +43,20 @@ import real_triplet_matching as rtm
 # 0. USER SETTINGS
 # =====================================================================================
 HERE = pathlib.Path(__file__).resolve().parent
-M_TEV = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0   # heavy mass in TeV (Lambda = 1 TeV in SMEFiT)
-ORDER = sys.argv[2] if len(sys.argv) > 2 else '1L'          # '1L' = tree + one loop,  'tree' = tree only
-assert ORDER in ('1L', 'tree'), ORDER
+
+ap = argparse.ArgumentParser(description='SMEFiT runcard for the real scalar triplet')
+ap.add_argument('M', type=float, nargs='?', default=1.0, help='heavy mass in TeV')
+ap.add_argument('order', nargs='?', default='1L', choices=['1L', 'tree'])
+ap.add_argument('--data', default='ALL', choices=['ALL', 'LEP', 'LHC'])
+ap.add_argument('--cut', type=float, default=1.0, help='cutoff_scale = cut * M')
+ap.add_argument('--rg-matrix', default=None,
+                help='existing RG matrix (.pkl) to reuse; default: rge_cache/rge_<RESULT_ID>.pkl if present')
+ARGS = ap.parse_args()
+
+M_TEV = ARGS.M                    # heavy mass in TeV (Lambda = 1 TeV in SMEFiT)
+ORDER = ARGS.order                # '1L' = tree + one loop,  'tree' = tree only
+DATA = ARGS.data
+CUT = ARGS.cut
 LOG_L = 0.0                       # L = log(mubar^2/M^2); mubar = M -> L = 0
 
 # MSbar SM couplings at Q = M (SMDR v1.3, calc_RGrun Q; standard V > lam (H^dag H)^2;
@@ -44,9 +66,13 @@ SM_INPUTS = {
               yt=0.879056, yb=0.014396, ytau=0.01007315),
     1.0: dict(gL=0.638541, gY=0.362221, gs=1.054698, lam=0.097165, mu2=0.0090399,
               yt=0.849833, yb=0.013779, ytau=0.01011436),
+    3.0: dict(gL=0.633049, gY=0.364539, gs=1.000641, lam=0.083036, mu2=0.009252571276,
+              yt=0.809176, yb=0.012932, ytau=0.01016681),
     5.0: dict(gL=0.630538, gY=0.365631, gs=0.978224, lam=0.077255, mu2=0.0093412,
               yt=0.792217, yb=0.012583, ytau=0.01018654),
 }
+if M_TEV not in SM_INPUTS:
+    raise SystemExit(f'no SM inputs for M = {M_TEV} TeV: run SMDR at Q = M and add them to SM_INPUTS')
 SM_AT_M = SM_INPUTS[M_TEV]
 
 # The matching has Y_d = Y_e = 0. If True, the TREE-LEVEL C_dH, C_eH (same universal form as
@@ -55,30 +81,36 @@ ADD_TREE_B_TAU = False
 
 # ---------------------------------------------------------------- MODEL-SPECIFIC BLOCK
 MODEL = 'RealTriplet'
-# Fitted UV couplings: name -> (min, max). Only mu^2 enters, so mu >= 0 loses nothing.
+# Fitted UV couplings: name -> (min, max). Only even powers of mu_Sigma enter, so mu_Sigma >= 0
+# loses nothing.
 UV_PRIORS = {
-    'muS': (0.0, 1.0),                      # mu_Sigma in TeV
-    'lamS': (-4 * math.pi, 4 * math.pi),    # lambda_Sigma
+    'muS': (0.0, M_TEV),                    # mu_Sigma in TeV: [0, 1] * M
+    'lamS': (-8 * math.pi, 8 * math.pi),    # lambda_Sigma
     'rhoS': (0.0, 4 * math.pi),             # rho_Sigma
 }
 FIX_UV = {}                       # e.g. {'rhoS': 0.0} to remove a coupling from the fit
 UV_SYMBOLS = {'muS': rtm.muS, 'lamS': rtm.lamS, 'rhoS': rtm.rhoS}
 # --------------------------------------------------------------------------------------
 
-TAG = f'M{M_TEV:g}TeV'.replace('.', 'p')            # M1TeV, M0p5TeV, M5TeV
-RESULT_ID = f'{MODEL}_{TAG}_{ORDER}'
+TAG = f'M{M_TEV:g}TeV'.replace('.', 'p')            # M1TeV, M3TeV
+CUTTAG = f'cut{CUT:.2f}'.replace('.', 'p')          # cut1p00, cut0p75, cut0p50
+RESULT_ID = f'{MODEL}_{TAG}_{ORDER}_{DATA}_{CUTTAG}'
 RESULT_PATH = str(HERE)                             # results go to ./<RESULT_ID>/
-DATABASE = '/home/abhik/SMEFiT/smefit_database'
+DATABASE = os.environ.get('SMEFIT_DATABASE', '/home/abhik/SMEFiT/smefit_database')
 USE_RGE = True                    # run C(M) down to the data scales with SMEFiT's RGE (wilson)
-RG_MATRIX = HERE / 'rge_cache' / f'rge_{TAG}.pkl'   # reused if it exists, else computed
-RG_MATRIX = str(RG_MATRIX) if RG_MATRIX.exists() else None
-CUT_ABOVE_M = True               # True: drop data points with scale above M (EFT validity)
+# RG matrix: reused only if given, or if a file for exactly this run exists. A matrix built for
+# another mass, dataset group or cutoff may not match this run's data points.
+RG_MATRIX = ARGS.rg_matrix or HERE / 'rge_cache' / f'rge_{RESULT_ID}.pkl'
+RG_MATRIX = str(RG_MATRIX) if pathlib.Path(RG_MATRIX).exists() else None
+if ARGS.rg_matrix and RG_MATRIX is None:
+    raise SystemExit(f'--rg-matrix {ARGS.rg_matrix} not found')
+CUTOFF_GEV = 1000.0 * M_TEV * CUT
 USE_QUAD = False                  # dimension-6 linear (consistent with one-loop dim-6 matching)
-NS_SETTINGS = dict(nlive=3000, lepsilon=0.05, target_evidence_unc=0.5, target_post_unc=0.5,
+NS_SETTINGS = dict(nlive=5000, lepsilon=0.05, target_evidence_unc=0.5, target_post_unc=0.5,
                    frac_remain=0.01, store_raw=False, n_samples=20000)
 
-# SMEFiT 3.0 global dataset list (smefit_database/runcards/A_LHC_NLO_LIN_IND.yaml)
-DATASETS = 'smefit3_global'       # or an explicit list of {'name':..., 'order':...}
+GLOBAL_CARD = 'A_LHC_NLO_LIN_IND.yaml'               # SMEFiT 3.0 global dataset list
+DATA_GROUPS = {'LEP': ('LEP',), 'LHC': ('ATLAS', 'CMS')}   # name prefixes
 
 # =====================================================================================
 # 1. Matching expressions -> polynomials in the UV couplings
@@ -201,31 +233,44 @@ def constrain_block(expr, cut=1e-14):
     return terms
 
 # =====================================================================================
-# 5. Runcard
+# 5. Datasets and runcard
 # =====================================================================================
 ORDER_FALLBACK = ['NLO_QCD', 'LO_QCD_EW', 'LO']
 
-def dataset_list():
-    """Requested datasets, checked against the theory tables actually present in the database.
-    (The database example runcard asks NLO_QCD for tttt sets that only have LO/LO_QCD_EW, and
-    lists LEP_alphaEW which has no theory file.)"""
-    if DATASETS == 'smefit3_global':
-        card = pathlib.Path(DATABASE) / 'runcards' / 'A_LHC_NLO_LIN_IND.yaml'
-        requested = yaml.safe_load(card.read_text())['datasets']
-    else:
-        requested = DATASETS
-    out = []
+def in_group(name, group):
+    if group == 'ALL':
+        return any(name.startswith(p) for ps in DATA_GROUPS.values() for p in ps)
+    return name.startswith(DATA_GROUPS[group])
+
+def dataset_list(group):
+    """Datasets of the global list in `group`, checked against the theory tables in the database.
+    (The database runcard asks NLO_QCD for tttt sets that only have LO/LO_QCD_EW, and lists
+    LEP_alphaEW which has no theory file.) Also counts the data points kept by the cutoff."""
+    card = pathlib.Path(DATABASE) / 'runcards' / GLOBAL_CARD
+    requested = yaml.safe_load(card.read_text())['datasets']
+    unknown = [d['name'] for d in requested if not in_group(d['name'], 'ALL')]
+    if unknown:
+        raise SystemExit(f'datasets in no group (extend DATA_GROUPS): {unknown}')
+    out, n_all, n_kept = [], 0, 0
     for d in requested:
+        if not in_group(d['name'], group):
+            continue
         th = pathlib.Path(DATABASE) / 'theory' / f"{d['name']}.json"
         if not th.exists():
             print(f"  dropping {d['name']}: no theory table")
             continue
-        orders = [k for k, v in json.loads(th.read_text()).items() if isinstance(v, dict)]
+        table = json.loads(th.read_text())
+        orders = [k for k, v in table.items() if isinstance(v, dict)]
         if d['order'] not in orders:
             new = next(o for o in [d['order']] + ORDER_FALLBACK if o in orders)
             print(f"  {d['name']}: order {d['order']} not available, using {new}")
             d = {**d, 'order': new}
+        scales = table.get('scales', [])
+        n_all += len(scales)
+        n_kept += sum(s <= CUTOFF_GEV for s in scales)
         out.append(d)
+    print(f'  {group}: {len(out)} datasets, {n_kept} of {n_all} data points with scale <= '
+          f'{CUTOFF_GEV:g} GeV')
     return out
 
 def build_runcard(smefit_polys):
@@ -238,7 +283,7 @@ def build_runcard(smefit_polys):
     for n, (lo, hi) in UV_PRIORS.items():
         if n in FIX_UV:
             continue
-        if UV_SYMBOLS[n] not in used:      # e.g. the quartics at tree level: not fitted (pure prior)
+        if UV_SYMBOLS[n] not in used:      # e.g. rho_Sigma at tree level: not fitted (pure prior)
             print(f'  {n} does not enter any coefficient at this order: not fitted')
             continue
         coeffs[n] = {'min': float(lo), 'max': float(hi)}
@@ -252,19 +297,20 @@ def build_runcard(smefit_polys):
         'use_quad': USE_QUAD,
         'uv_couplings': True,
         **NS_SETTINGS,
-        'datasets': dataset_list(),
+        'datasets': dataset_list(DATA),
         'coefficients': coeffs,
+        'cutoff_scale': CUTOFF_GEV,
     }
-    if CUT_ABOVE_M:
-        card['cutoff_scale'] = 1000.0 * M_TEV
     if USE_RGE:
         card['rge'] = {'init_scale': 1000.0 * M_TEV, 'obs_scale': 'dynamic',
                        'smeft_accuracy': 'integrate', 'yukawa': 'top', 'adm_QCD': False}
         if RG_MATRIX:
             card['rge']['rg_matrix'] = RG_MATRIX
+            print(f'  reusing RG matrix {RG_MATRIX}')
     return card
 
 def main():
+    print(f'{RESULT_ID}:  M = {M_TEV} TeV, {ORDER}, data = {DATA}, cutoff = {CUTOFF_GEV:g} GeV')
     inv = load_smefit_dictionary()
     polys = smefit_coefficients(inv)
     out = HERE / 'runcards'
